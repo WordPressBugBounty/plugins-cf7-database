@@ -3,8 +3,8 @@ Contributors: ninjateam
 Donate link: https://ninjateam.org/contact-form-7-database/
 Tags: contact form 7, database, contact, contact form, db, form, save data
 Requires at least: 3.5
-Tested up to: 7.1
-Stable tag: 3.1.0
+Tested up to: 7.2
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,8 +46,8 @@ What you can do in **Database** dashboard:
 - Bulk delete contact entries
 - Drag and drop to sort columns
 - Show/hide columns 
-- Export all data to CSV
-- Export any column's data to CSV
+- Export all data to CSV (Pro)
+- Export any column's data to CSV (Pro)
 - Display data for the selected form
 - Automatically record data from multiple forms (Pro)
 
@@ -118,6 +118,12 @@ You’re done. Enjoy.
 3. Contact form 7 data display option
 
 == Changelog ==
+
+= Dec 23, 2026 – Version 3.1.1 =
+- Fixed: SQL injection vulnerability in the entry search
+- Fixed: Toolbar wrapping onto two rows on smaller screens
+- Fixed: Removed unreachable code in the delete entries handler
+- Improved: Security – editing and deleting entries now requires the corresponding Contact Form 7 capabilities
 
 = Oct 19, 2026 – Version 3.1.0 =
 - Improved: Compatible with Contact Form 7 v6.2

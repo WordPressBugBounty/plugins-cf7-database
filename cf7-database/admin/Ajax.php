@@ -202,21 +202,22 @@ if ( ! function_exists( 'cf7d_search_type_something' ) ) {
 
 				$cf7d_entry_order_by = '`data_id` DESC';
 				$items_per_page      = (int) $_POST['per_page'];
-				$search              = sanitize_text_field( addslashes( $_POST['search_type'] ) );
+				$search              = sanitize_text_field( wp_unslash( $_POST['search_type'] ) );
+				$search_sql          = ( '' !== $search ) ? $wpdb->prepare( ' AND `value` LIKE %s', '%' . $wpdb->esc_like( $search ) . '%' ) : '';
 
 				$limit_query = '';
 				if ( is_numeric( $items_per_page ) ) {
 					$offset      = ( $page * $items_per_page ) - $items_per_page;
 					$limit_query = "LIMIT $offset, $items_per_page";
 				}
-				$query = sprintf( 'SELECT * FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE `cf7_id` = %d AND data_id IN(SELECT * FROM (SELECT data_id FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE 1 = 1 AND `cf7_id` = ' . $fid . ' ' . ( ( ! empty( $search ) ) ? "AND `value` LIKE '%%" . $search . "%%'" : '' ) . ' GROUP BY `data_id` ORDER BY ' . $cf7d_entry_order_by . ' %s) temp_table) ORDER BY ' . $cf7d_entry_order_by, $fid, $limit_query );
+				$query = sprintf( 'SELECT * FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE `cf7_id` = %d AND data_id IN(SELECT * FROM (SELECT data_id FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE 1 = 1 AND `cf7_id` = ' . $fid . ' %s GROUP BY `data_id` ORDER BY ' . $cf7d_entry_order_by . ' %s) temp_table) ORDER BY ' . $cf7d_entry_order_by, $fid, $search_sql, $limit_query );
 				$data  = $wpdb->get_results( $query );
 
 				$data_sorted = apply_filters( 'cf7d_ad_before_printing_data', cf7d_sortdata( $data ), $fid );
 				$data_sorted = cf7d_esc_sorted_data( $data_sorted );
 				$fields      = cf7d_get_db_fields( $fid );
 
-				$total = $wpdb->get_results( 'SELECT data_id FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE `cf7_id` = ' . (int) $fid . ' ' . ( ( ! empty( $search ) ) ? "AND `value` LIKE '%%" . $search . "%%'" : '' ) . ' GROUP BY `data_id`' );
+				$total = $wpdb->get_results( 'SELECT data_id FROM `' . $wpdb->prefix . 'cf7_data_entry` WHERE `cf7_id` = ' . (int) $fid . $search_sql . ' GROUP BY `data_id`' );
 				$total = count( $total );
 
 				wp_send_json_success(
@@ -265,7 +266,7 @@ if ( ! function_exists( 'cf7d_delete_row' ) ) {
 		try {
 			if ( isset( $_POST['del_id'] )
 			) {
-								cf7d_checkNonce();
+				cf7d_checkNonce( 'delete' );
 
 				global $wpdb;
 				$del_id = cf7d_sanitize_arr( json_decode( stripslashes( $_POST['del_id'] ), true ) );
@@ -273,11 +274,6 @@ if ( ! function_exists( 'cf7d_delete_row' ) ) {
 				$wpdb->query( "DELETE FROM {$wpdb->prefix}cf7_data_entry WHERE data_id IN($del_id)" );
 				$wpdb->query( "DELETE FROM {$wpdb->prefix}cf7_data WHERE id IN($del_id)" );
 				wp_send_json_success( array( 'mess' => __( 'Delete success', 'cf7-database' ) ) );
-				if ( $check_data && $check_data_entry ) {
-					wp_send_json_success( array( 'mess' => __( 'Delete success', 'cf7-database' ) ) );
-				} else {
-					wp_send_json_error( array( 'mess' => __( 'Opp! Something went wrong.', 'cf7-database' ) ) );
-				}
 			}
 			wp_send_json_error( array( 'mess' => __( 'Opp! Something went wrong.', 'cf7-database' ) ) );
 		} catch ( \Exception $ex ) {
@@ -311,7 +307,7 @@ if ( ! function_exists( 'cf7d_edit_row' ) ) {
 				isset( $_POST['rid'] ) &&
 				isset( $_POST['field'] )
 			) {
-				cf7d_checkNonce();
+				cf7d_checkNonce( 'edit' );
 				$fid = (int) $_POST['fid'];
 				$rid = (int) $_POST['rid'];
 
@@ -352,7 +348,7 @@ if ( ! function_exists( 'cf7d_edit_setting_table' ) ) {
 			if ( isset( $_POST['fid'] ) &&
 				isset( $_POST['setting_nav_arr'] )
 			) {
-				cf7d_checkNonce();
+				cf7d_checkNonce( 'edit' );
 				$fid             = (int) $_POST['fid'];
 				$setting_nav_arr = json_decode( stripslashes( $_POST['setting_nav_arr'] ), true );
 				add_option( 'cf7d_settings_nav_table' . $fid, cf7d_sanitize_arr( $setting_nav_arr ), '', 'no' );
@@ -394,7 +390,7 @@ if ( ! function_exists( 'cf7d_edit_setting' ) ) {
 				isset( $_POST['page'] ) &&
 				isset( $_POST['per_page'] )
 			) {
-				cf7d_checkNonce();
+				cf7d_checkNonce( 'edit' );
 				// Up data edit setting
 				$fid            = (int) $_POST['fid'];
 				$field          = json_decode( stripslashes( $_POST['field'] ), true );

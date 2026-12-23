@@ -175,6 +175,8 @@ if ( ! function_exists( 'cf7d_custom_wp_admin_style' ) ) {
 					'per_page'              => 15,
 					'setting_nav_arr'       => $setting_nav_arr,
 					'nonce'                 => wp_create_nonce( 'cf7d-nonce' ),
+					'can_edit'              => cf7d_current_user_can( 'edit' ),
+					'can_delete'            => cf7d_current_user_can( 'delete' ) && apply_filters( 'cf7db-allowed-to-delete', true ),
 					'is_rtl'                => apply_filters( 'cf7d_is_rtl', is_rtl() ),
 					'html_fields'           => apply_filters( 'cf7d_html_fields', array() ),
 					'translate'             => getTranslation(),
